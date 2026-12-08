@@ -16,6 +16,8 @@ Calibrate Solio team attack and defense strengths (`Goals`, `Goals Conceded`) us
 
 ## Execution
 
+Run from `/home/jubileez/jubilee-solio-calibrate` regardless of caller's working directory. Before calibration or Git writes, verify `git rev-parse --show-toplevel` returns that path and `git remote get-url --push origin` identifies `JubileeZ/jubilee-solio-calibrate` on GitHub. Publish from local `main` to that repository's `origin/main` only. If repository identity or branch differs, resolve it before writing or publishing.
+
 Run the calibration engine CLI with `--force-refresh` by default to fetch live FPL fixture data and include all provisionally finished matches:
 
 ```bash
@@ -53,7 +55,7 @@ uv run solio-calibrate \
 
 ## Delivery & Commit-Push Workflow
 
-By default, team strength calibration executes the complete publish cycle upon completion:
+Default for this user: calibration request authorizes commit and push to `JubileeZ/jubilee-solio-calibrate` `origin/main`. After verification passes, publish automatically without asking again. Honor explicit local-only requests and active approval, policy, or tool blocks.
 
 1. **Verify CSV Output**: Confirm `data/output/team_strengths_calibrated.csv` and the archive snapshot in `data/output/archive/` exist, conform to the 3-decimal schema, and have valid values.
 2. **Create Publish Work Packet**: Create `.agents/work-packets/publish-calibration-YYYY-MM-DD.md` (using current date) from `.agents/work-packet.md.tmpl`:
@@ -75,7 +77,11 @@ By default, team strength calibration executes the complete publish cycle upon c
    git commit -m "chore: close calibration refresh packet"
    git push origin main
    ```
-7. **Report**: Present the calibration report along with the commit hash and push confirmation.
+7. **Verify remote**: Check `git ls-remote --exit-code origin refs/heads/main` matches local `HEAD` before reporting publication complete.
+
+### Publication blocked
+
+Finish local CSV and gate verification even if publication is blocked. Preserve verified outputs and any local commit. After verification passes, lead the final report with **Verified locally — push pending**. State blocking step and exact reason, last confirmed remote state, and local commit hash if available. Ask the user to approve or unblock the push, or to run it manually if agent publication is unavailable. Name destination `JubileeZ/jubilee-solio-calibrate` `origin/main` and specify remaining steps. If verification fails, report the failing check and hold publication.
 
 ## Agent Reporting Protocol
 
@@ -95,7 +101,7 @@ When invoking this skill, parse the output and report directly in the response:
 6. **Venue Neutrality Confirmation**: Note that the generated table values are venue-neutral, allowing Solio's planner to apply the home factor on top without double-counting.
 7. **Summary Table**: Display a Markdown comparison of original vs calibrated Goals and Goals Conceded for all 20 teams, indicating matches played, the exact blend weight used (`Weight (FPL / Base)`, e.g. `37% / 63%` or `0% / 100% (Base fallback)` if unplayed) to make clear which team is using what weight when gameweeks are partially played, and data coverage.
 8. **CSV Schema Verification**: Confirm that the output CSV retains the clean Solio format (`Team,Goals,Goals Conceded`) quantized to 3 decimal places without extra metadata.
-9. **Git Publication Confirmation**: Confirm that the calibrated CSV outputs and archive snapshots were verified, committed, and pushed upstream to `origin/main` (including commit hash).
+9. **Git Publication Status**: Report observed status and calibration commit hash. For blocked publication, use the opening notice and action request above.
 
 ### Report Template
 
@@ -142,5 +148,5 @@ The exported CSV conforms strictly to Solio's standard schema (`Team,Goals,Goals
 
 #### 9. Git Publication Status
 - **Commit:** `<COMMIT_HASH>` (`data: refresh GW<X> team strength calibration`)
-- **Remote:** Pushed to `origin/main`
+- **Remote:** `JubileeZ/jubilee-solio-calibrate` `origin/main` — <observed publication status>
 ````
