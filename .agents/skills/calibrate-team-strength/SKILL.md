@@ -95,13 +95,12 @@ When invoking this skill, parse the output and report directly in the response:
    - If included: list each provisional fixture and scoreline (e.g. `ARS 2–1 LEE`), confirming live stats were factored into empirical ratings.
    - If none: explicitly state `None (0 provisional matches — all fixtures finalized)`.
 4. **Home Advantage Factor**: Clearly state the single empirical Home Advantage Factor % (e.g. `8.32%`) and instruct the user to configure this parameter in the Solio web planner. Do not state or compare against a Solio default value because it can change.
-5. **Solio Web Planner Configuration Reminder**: Explicitly remind the user to configure variance-control rules in the external Solio web planner before optimizing. By default, keep the reminder to a single prompt line linking to [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md):
-   `**Solio Web Planner Rules**: Remember to configure your variance-control rules before running optimization in Solio. *(Ask "show rules" for recommended baseline settings or view [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md))*`
-   When the user explicitly asks for details or rule recommendations, present the 5 baseline rules as documented in [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md) (Hit Friction Buffer, Starter xMins Floor, First-Bench Cover, Defensive Stack Limiter, and Goalkeeper Friction, plus attacking correlation and cross-play guidelines).
+5. **Solio Web Planner Configuration Reminder**: Remind user to configure variance-control rules in external Solio planner. Keep reminder concise and link [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md); full recommended settings must appear in final report section by default. Do not ask user to request/show rules.
 6. **Venue Neutrality Confirmation**: Note that the generated table values are venue-neutral, allowing Solio's planner to apply the home factor on top without double-counting.
 7. **Summary Table**: Display a Markdown comparison of original vs calibrated Goals and Goals Conceded for all 20 teams, indicating matches played, the exact blend weight used (`Weight (FPL / Base)`, e.g. `37% / 63%` or `0% / 100% (Base fallback)` if unplayed) to make clear which team is using what weight when gameweeks are partially played, and data coverage.
 8. **CSV Schema Verification**: Confirm that the output CSV retains the clean Solio format (`Team,Goals,Goals Conceded`) quantized to 3 decimal places without extra metadata.
 9. **Git Publication Status**: Report observed status and calibration commit hash. For blocked publication, use the opening notice and action request above.
+10. **Recommended Solio Planner Rules**: Append full current Section 6 from [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md) after Git Publication Status. Render all five rule groups, attacking/cross-play guidance, and Solio approximation caveats inline; keep linked guide as sole source for values. Do not substitute a link, click, or "show rules" prompt for the full section.
 
 ### Report Template
 
@@ -130,7 +129,7 @@ The calibrated team strengths have been computed and exported using official FPL
 - Configure this value in the Solio web planner setting.
 
 #### 5. Solio Web Planner Configuration Reminder
-- **Solio Web Planner Rules**: Remember to configure your variance-control rules before running optimization in Solio. *(Ask "show rules" for recommended baseline settings or view [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md))*
+- **Solio Web Planner Rules**: Configure variance-control rules before optimizing. Full recommendations appear at the end of this report; see [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md) for rationale.
 
 #### 6. Venue Neutrality Confirmation
 The calibrated `Goals` and `Goals Conceded` ratings are venue-neutral, allowing Solio's planner to apply the home factor on top without double-counting.
@@ -149,4 +148,8 @@ The exported CSV conforms strictly to Solio's standard schema (`Team,Goals,Goals
 #### 9. Git Publication Status
 - **Commit:** `<COMMIT_HASH>` (`data: refresh GW<X> team strength calibration`)
 - **Remote:** `JubileeZ/jubilee-solio-calibrate` `origin/main` — <observed publication status>
+
+#### 10. Recommended Solio Planner Rules (F3-Aligned Approximation)
+
+<Render full current Section 6 from [`docs/research/solio-solver-rules-variance-constraints.md`](docs/research/solio-solver-rules-variance-constraints.md) inline here, including values, attacking/cross-play guidance, and approximation caveats.>
 ````

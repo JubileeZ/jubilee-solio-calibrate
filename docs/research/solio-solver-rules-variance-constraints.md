@@ -33,9 +33,10 @@ In the Solio web planner UI, rules are defined using a structured sentence build
 
 | Strategy / Rule | Solio Builder Syntax | Quantitative Verdict | Optimal Adjustment | Rationale |
 |:---|:---|:---|:---|:---|
-| **Defensive Stack Cap** | `Prefer to start at most 2 DEF/GKP from each club` | **Keep as `Prefer`, lower penalty to `1.0–1.5 pts`** *(default: `1.2 pts`)* | Reduce from excessive `3.0 pt` penalty | A $3.0\text{ pt}$ penalty equals ~75% clean sheet probability, forcing the solver to bench elite defenders in prime home fixtures. A $1.2\text{ pt}$ hurdle provides a tie-breaker against tail-risk wipeouts without sacrificing high-EV fixtures. |
-| **Transfer Hit Policy** | `Prefer not to take hit in each GW from GW8 onwards` | **Change `Must not` to `Prefer not` worth `1.5–2.0 pts`** *(default: `1.8 pts`)* | Never use hard `Must not` for hits | Hard-blocking hits blinds the solver during injury crises or major fixture swings. A `Prefer not` penalty of $1.8\text{ pts}$ raises the effective hit hurdle to **$-5.8\text{ xP}$**, filtering out 30–40% of noise trades while allowing high-EV swings. |
-| **Starter xMins Cutoff** | `Must not start players projected under 75 mins` | **Lower threshold from `75 mins` to `65 mins`** | Set floor to `65 mins` | With 5 substitutions and longer stoppage time, nailed wingers and attacking fullbacks routinely project at $68\text{–}74\text{ xMins}$. A $75\text{-min}$ hard floor prematurely sells elite high-ceiling starters. |
+| **Defensive Stack Cap** | `Prefer to start at most 2 DEF/GKP from each club` | **Keep as `Prefer`, default `1.2 pts`; waive on Free Hit when supported** | Cap at 2 starting DEF/GKP per club | A $1.2\text{ pt}$ hurdle guards against defensive tail risk without forcing sub-optimal benchings. FPL F3 also waives this cap on Free Hit. |
+| **Transfer Hit Policy** | `Prefer not to take hit in each GW` | **Keep Solio soft friction at `1.8 pts`; add max 2 paid hits/GW if supported** | Never hard-block all hits; cap at 2 only when sentence builder supports hit counts | FPL F3 allows at most 2 Strategic hits/GW and keeps `1.8` horizon-scaled friction. Solio's `1.8 pt` rule is a separate UI coefficient; do not present it as the same horizon-scaled hurdle. |
+| **Starter xMins Floor** | `Prefer not to start players projected under 65 mins` | **Use `65 mins` threshold; approximate with up to `4.0 pts` per affected starter only if Solio penalty units are per player** | Prefer a soft threshold over a hard block when supported | FPL F3 applies a linear risk ramp from `35–65m`, up to `4.0 pts` per starter, including starting GKs. Solio's soft-rule slack units may differ; a flat soft rule is only an approximation. Do not set `4.0` per minute of slack. |
+| **Outfield Bench Cover** | `Prefer to own at least 11 outfield players projected over 65 mins` | **Set total to `11`, exclude GKP; add positional minima `DEF 4 / MID 3 / FWD 2` when supported** | Replace all-player `12` count with outfield `11` | FPL F3 counts weighted outfield cover over `35–65m` and adds position-specific `min+1` protection. A hard `>65m` Solio count is stricter and only an approximation. |
 
 ---
 
@@ -76,40 +77,45 @@ Furthermore, because $\text{Cov}(G_{\text{attacker}}, CS_{\text{defender}}) < 0$
 
 ---
 
-## 6. Recommended 5-Rule Baseline Configuration
+## 6. Recommended Solio Baseline — F3-Aligned Approximation
 
-To balance expected points maximization with robust variance control, configure the following 5 baseline rules in the Solio web planner sentence builder:
+Use following five rule groups in Solio web planner sentence builder. These are external-UI recommendations mapped to FPL-Jubilee-Ascent [ADR 0081](https://github.com/JubileeZ/FPL-Jubilee-Ascent/blob/main/docs/adr/0081-strategic-arm-f3-outfield-cover-gk-risk-and-chip-waivers.md), not a copy of local solver controls. Solio builder syntax, soft-rule units, and chip conditions may differ; apply only mappings supported by the UI and label any fallback as an approximation.
 
 ```
-1. Hit Friction Buffer (Soft Rule)
+1. Hit Friction and Hit Count
    Prefer not to -> take hit -> in each GW -> worth up to 1.8 pts
-   Why: Raises the effective transfer hit threshold to -5.8 xP over the horizon,
-        eliminating noisy churn while preserving flexibility during crises.
+   If supported: Must not -> take more than 2 hits -> in each GW
+   Keep Solio's 1.8 pt coefficient as its own setting. FPL F3 scales 1.8 by horizon;
+   Solio's value is not an equivalent effective hit hurdle.
 
-2. Starter xMins Floor (Hard Rule)
-   Must not -> start -> players -> projected under 65 mins
-   Why: Eliminates sub-60 min cameo traps (1 pt cameos that block bench autosubs)
-        without prematurely cutting sub-75 min elite wingers.
+2. Starter xMins Floor
+   Prefer not to -> start -> players -> projected under 65 mins
+   Use up to 4.0 pts per affected starter only if Solio charges per player.
+   FPL F3 uses a linear 35–65m ramp, max 4.0 pts per starter, including starting GKs;
+   Solio's closest soft rule is approximate. Avoid 4.0 per minute of slack.
 
-3. First-Bench Cover Protection (Soft Rule)
-   Prefer to -> own -> at least 12 players -> projected over 65 mins -> worth up to 1.5 pts
-   Why: Prevents the solver from stripping the bench to three 0-minute fodder players,
-        guaranteeing a playable first substitute against unexpected benchings.
+3. Outfield Bench Cover
+   Prefer to -> own -> at least 11 outfield players -> projected over 65 mins -> worth up to 1.5 pts
+   Exclude GKP. This >65m count is stricter than FPL's weighted 35–65m cover.
+   Add positional cover when supported: DEF >= 4, MID >= 3, FWD >= 2.
+   Bench Boost: waive bench cover, while retaining starter risk for all 15 scoring spots.
+   Free Hit: use outfield >= 11 soft cover at 0.5 pts, waive positional cover.
+   If chip-aware rules are unavailable, state that manual chip handling is required.
 
-4. Defensive Stack Limiter (Soft Rule)
+4. Defensive Stack Limiter
    Prefer to -> start -> at most 2 -> defenders or goalkeepers -> from each club -> worth up to 1.2 pts
-   Why: Guards against catastrophic single-goal defensive wipeouts without forcing
-        sub-optimal benchings of elite defenders in prime fixtures.
+   Free Hit: waive the cap when supported.
 
-5. Goalkeeper Transfer Friction (Soft Rule)
+5. Goalkeeper Transfer Friction
    Prefer not to -> buy -> goalkeepers -> worth up to 1.5 pts
-   Why: Goalkeeper xP has the lowest signal-to-noise ratio in FPL. Prevents wasting
-        Free Transfers on sideways +0.6 xP goalkeeper moves over 4 weeks.
+   Waive on Wildcard/Free Hit and next GW if no owned GK projects >= 65 mins, when supported.
 ```
+
+Also keep attacking and cross-play guidance from Sections 4–5: do not hard-cap elite attacking triple-ups; do not enable Solio's cross-play penalty. Solio conditions unavailable in the sentence builder require manual handling; do not imply exact F3 parity.
 
 ---
 
 ## 7. Relationship to Sibling Repository `fpl-jubilee-ascent`
 
-- **`jubilee-solio-calibrate`**: Strictly calibrates venue-neutral team ratings (`Goals`, `Goals Conceded`) and empirical Home Advantage Factor ($h$). Output CSVs and Home Advantage parameters are uploaded directly to the Solio web planner UI, where the above 5 rules are applied.
-- **`fpl-jubilee-ascent`**: Sibling solver repository owning the local MILP transfer planning engine (`open-fpl-solver`, `commands.solve`). These same 5 variance-control principles map to sibling MILP solver constraints (transfer penalty multipliers, minutes cutoffs, bench weighting, and club limits).
+- **`jubilee-solio-calibrate`**: Calibrates venue-neutral team ratings (`Goals`, `Goals Conceded`) and empirical Home Advantage Factor ($h$). Output CSVs and Home Advantage parameters are uploaded to external Solio web planner UI. This note recommends UI settings only; it does not implement a squad solver.
+- **`fpl-jubilee-ascent`**: Sole owner of local MILP transfer planning (`open-fpl-solver`, `commands.solve`). ADR 0081 owns exact F3 Strategic behavior. This Solio mapping is not a guarantee of parity: Solio may lack horizon-scaled hit friction, linear starter-risk ramps, outfield/positional cover semantics, GK risk, or chip waivers.
